@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -rl \"a97c105638bdf8b4a8650670310a4cd3\" Assets/)",
+      "Bash(grep -rl \"311925a002f4447b3a28927169b83ea6\" Assets/)",
+      "Bash(grep -rl \"2bcd2660ca9b64942af0de543d8d7100\" Assets/)"
+    ]
+  }
+}
