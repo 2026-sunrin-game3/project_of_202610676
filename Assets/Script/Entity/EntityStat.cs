@@ -4,10 +4,6 @@ using UnityEngine.InputSystem;
 
 public class EntityStat : MonoBehaviour
 {
-    
-    public float attackDamage, defense, moveSpeed, atkSpeed;
-    public float critPer, critDmg, attackPer;
-
     public enum MathType
     {
         Add,
@@ -32,13 +28,15 @@ public class EntityStat : MonoBehaviour
     {
         new StatValue(Key: "attackDamage", Value: 5),
         new StatValue(Key: "defense", Value: 1),
+        new StatValue(Key: "atkSpeed", Value: 100),
         new StatValue(Key: "moveSpeed", Value: 5),
-        new StatValue(Key: "atkSpeed", Value: 1),
         new StatValue(Key: "critPer", Value: 5),
         new StatValue(Key: "critDmg", Value: 150),
         new StatValue(Key: "hurtDmg", Value: 0),
         new StatValue(Key: "increaseDamage", Value: 0)
     };
+
+    [System.Serializable]
     struct StatValue
     {
         public string statName;
@@ -62,7 +60,18 @@ public class EntityStat : MonoBehaviour
 
     public float GetResultValue(string key)
     {
-        return resultValue[key];
+        if (resultValue.TryGetValue(key, out float value))
+        {
+            return value;
+        }
+
+        if (baseValue.ContainsKey(key))
+        {
+            return Calc(key);
+        }
+
+        Debug.LogWarning($"EntityStat: '{key}' 스탯이 {name}의 Default Stats에 없어 0으로 처리합니다.");
+        return 0f;
     }
 
     public float Calc(string key)

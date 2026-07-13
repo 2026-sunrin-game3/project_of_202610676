@@ -66,9 +66,12 @@ public class EntityHealth : MonoBehaviour
 
         if (attacker != null)
         {
-            critPer = attacker.stat.GetResultValue("critPer");
-            critMul = attacker.stat.GetResultValue("critDmg");
-            inc = attacker.stat.GetResultValue("increaseDamage");
+            if (attacker.stat != null)
+            {
+                critPer = attacker.stat.GetResultValue("critPer");
+                critMul = attacker.stat.GetResultValue("critDmg");
+                inc = attacker.stat.GetResultValue("increaseDamage");
+            }
             foreach (var c in attacker.onGiveDamage)
             {
                 c.Invoke(ctx);
@@ -80,12 +83,21 @@ public class EntityHealth : MonoBehaviour
             return;
         }
 
-        float dmg = ctx.damage * (1 - stat.GetResultValue("hurtDmg") / 100) * (1 + inc / 100);
+        float hurtDmg = stat != null ? stat.GetResultValue("hurtDmg") : 0;
+        float defense = stat != null ? stat.GetResultValue("defense") : 0;
 
-        if (UnityEngine.Random.value < critPer / 100)
+        float dmg = ctx.damage * (1 - hurtDmg / 100) * (1 + inc / 100);
+
+        bool isCrit = UnityEngine.Random.value < critPer / 100;
+        if (isCrit)
         {
             dmg *= critMul / 100;
         }
+
+        dmg *= 100 / (100 + defense);
+        dmg = Mathf.Max(1, Mathf.Ceil(dmg));
+
+        DamageIndicator.Spawn(transform.position, dmg, isCrit);
 
         health -= dmg;
 

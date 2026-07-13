@@ -3,18 +3,27 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     private Rigidbody2D rigid;
-    public float MoveSpeed = 3f, JumpPower = 10f;
+    EntityStat stat;
+    public float JumpPower = 10f;
+    public float direction = 1f;
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private float groundDist = 0.1f;
 
     void Awake()
     {
         rigid = GetComponent<Rigidbody2D>();
+        stat = GetComponent<EntityStat>();
     }
 
-    public void Move(Vector2 axis) 
+    public void Move(Vector2 axis)
     {
-        transform.Translate(axis.normalized * MoveSpeed * Time.deltaTime);
+        if (axis.x != 0)
+        {
+            direction = axis.x > 0 ? 1 : -1;
+        }
+
+        float moveSpeed = stat != null ? stat.GetResultValue("moveSpeed") : 3f;
+        transform.Translate(axis.normalized * moveSpeed * Time.deltaTime);
     }
 
     public void SetVelocity(Vector2 dir)
